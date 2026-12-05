@@ -47,6 +47,9 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 		if ( is_file( '/tmp/lsl-wf-panne' ) ) {
 			return array( 'response' => array( 'code' => 503, 'message' => 'Down' ), 'body' => '', 'headers' => array(), 'cookies' => array() );
 		}
+		if ( is_file( '/tmp/lsl-wf-429' ) ) {
+			return array( 'response' => array( 'code' => 429, 'message' => 'Too Many Requests' ), 'body' => '', 'headers' => array( 'retry-after' => '3600' ), 'cookies' => array() );
+		}
 		if ( is_file( '/tmp/lsl-wf-vide' ) ) {
 			file_put_contents( $args['filename'], '{"error":"maintenance"}' );
 			return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'body' => '', 'headers' => array(), 'cookies' => array(), 'filename' => $args['filename'] );

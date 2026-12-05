@@ -21,12 +21,12 @@ $mails = '/tmp/lsl-mails.log';
 @unlink( $mails );
 @unlink( '/tmp/lsl-sommes.json' );
 @unlink( '/tmp/lsl-akismet.json' );
-foreach ( array( '/tmp/lsl-kev-panne', '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-ua.log' ) as $f ) {
+foreach ( array( '/tmp/lsl-kev-panne', '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-wf-429', '/tmp/lsl-ua.log' ) as $f ) {
 	@unlink( $f );
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.2', class_exists( $C ) && '0.1.2' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.3', class_exists( $C ) && '0.1.3' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -123,6 +123,9 @@ lsl_t( 'Alertes réglées oubliées (un retour sera de nouveau envoyé)', ! isse
 
 // 6. Mauvaise clé.
 update_option( $C::OPT, array_merge( $C::settings(), array( 'wf_key' => $C::encrypt( 'MAUVAISECLE0123456789' ) ) ), false );
+$st0 = $C::state();
+unset( $st0['last']['vuln'] ); // comme le formulaire quand la clé change
+update_option( $C::STATE, $st0, false );
 $C::check( false );
 lsl_t( 'Clé refusée par Wordfence : message clair « clé refusée »', 'bad_key' === $C::state()['last']['vuln']['status'] );
 
@@ -179,5 +182,37 @@ lsl_t( 'Versions : 5.0 = 5.0.0 (borne exclue respectée)', ! $C::version_affecte
 update_option( $C::OPT, array_merge( $C::settings(), array( 'consent' => false ) ), false );
 $C::check( false );
 lsl_t( 'Accord retiré : les problèmes « en ligne » disparaissent', ! array_filter( array_keys( $C::state()['problems'] ), fn( $x ) => 0 === strpos( $x, 'vuln:' ) || 0 === strpos( $x, 'core:' ) ) );
+
+// 11. Essai lumitest 0.1.2 du 05/12 (« Wordfence n'a pas répondu ») : vraie raison affichée, pas de téléchargements répétés.
+update_option( $C::OPT, array( 'consent' => true, 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ), 'email' => '' ), false );
+delete_option( $C::STATE );
+touch( '/tmp/lsl-wf-429' );
+$C::check( true );
+$st = $C::state();
+lsl_t( 'Wordfence répond 429 : état « trop de téléchargements »', 'rate_limited' === $st['last']['vuln']['status'], $st['last']['vuln']['status'] );
+lsl_t( 'Détail technique gardé : HTTP 429 + Retry-After', 'HTTP 429, Retry-After: 3600' === ( $st['last']['vuln']['detail'] ?? '' ), $st['last']['vuln']['detail'] ?? '' );
+lsl_t( 'Page : le détail technique est affiché', (bool) array_filter( $C::status_lines( $st['last'] ), fn( $x ) => false !== strpos( $x, 'HTTP 429' ) ) );
+unlink( '/tmp/lsl-wf-429' );
+$C::check( true );
+@unlink( $req );
+$C::check( false );
+$st = $C::state();
+lsl_t( 'Contrôle manuel moins d\'1 h après : liste réutilisée, AUCUN nouveau téléchargement Wordfence', ! empty( $st['last']['vuln']['reused'] ) && false === strpos( (string) @file_get_contents( $req ), 'wordfence.com' ) );
+lsl_t( 'Liste réutilisée : failles toujours listées', isset( $st['problems']['vuln:plugin:akismet:wf-1'] ) );
+lsl_t( 'Page : « liste … réutilisée » affiché', (bool) array_filter( $C::status_lines( $st['last'] ), fn( $x ) => false !== strpos( $x, 'reused' ) ) );
+@unlink( $req );
+$C::check( true );
+lsl_t( 'Contrôle du jour (6 h 30) : liste téléchargée de nouveau', false !== strpos( (string) @file_get_contents( $req ), 'wordfence.com' ) );
+$_POST = array( '_wpnonce' => wp_create_nonce( 'lumi_sentinelle_lite_save' ), 'lsl_consent' => '1', 'lsl_key' => 'NOUVELLECLE0123456789', 'lsl_email' => '' );
+$_REQUEST = $_POST;
+wp_set_current_user( 1 );
+add_filter( 'wp_redirect', function () { throw new Exception( 'redirect' ); } );
+try {
+	$C::save_settings();
+} catch ( Exception $e ) {
+	unset( $e );
+}
+lsl_t( 'Nouvelle clé enregistrée : la liste n\'est plus réutilisée (nouveau téléchargement au prochain clic)', ! isset( $C::state()['last']['vuln'] ) );
+wp_set_current_user( 0 );
 
 echo "TOTAL $ok/" . ( $ok + $ko ) . "\n";

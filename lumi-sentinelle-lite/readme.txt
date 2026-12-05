@@ -4,7 +4,7 @@ Tags: security, vulnerability, file integrity, monitoring, alerts
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,7 +72,7 @@ Used to compare your WordPress core and WordPress.org plugin files with the offi
 Privacy policy: https://wordpress.org/about/privacy/
 
 **Wordfence Intelligence** (www.wordfence.com), provided by Defiant, Inc.
-Used to download the public list of known WordPress vulnerabilities. Only used if you paste your own API key. Sent at each check: your API key (in the Authorization header), your server IP address and the user agent "Lumi-Sentinelle-Lite" (no site address). Your list of plugins and themes is NOT sent: the list is downloaded and compared on your server.
+Used to download the public list of known WordPress vulnerabilities. Only used if you paste your own API key. Sent at each daily check, and at a manual check if the list is more than one hour old: your API key (in the Authorization header), your server IP address and the user agent "Lumi-Sentinelle-Lite" (no site address). Your list of plugins and themes is NOT sent: the list is downloaded and compared on your server.
 Terms: https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/ and https://www.wordfence.com/terms-of-service/ - Privacy policy: https://www.wordfence.com/privacy-policy/
 
 **CISA Known Exploited Vulnerabilities catalog** (www.cisa.gov)
@@ -86,6 +86,10 @@ Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a l
 The plugin stores, in your own database: its settings (the Wordfence key encrypted with your site salts), the last results, the list of known administrator logins, and a short log (60 lines). Alerts are emailed to the site administration address, or to the address you choose. Nothing is sent to the plugin author.
 
 == Changelog ==
+
+= 0.1.3 =
+* When Wordfence cannot be reached, the plugin page shows the exact reason (HTTP code, network error, Retry-After).
+* A manual check reuses a vulnerability list downloaded less than one hour ago, to stay within Wordfence download limits.
 
 = 0.1.2 =
 * The Wordfence key field tells browsers and password managers not to fill in the site login password.

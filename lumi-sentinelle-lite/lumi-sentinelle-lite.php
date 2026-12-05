@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
@@ -29,7 +29,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.2';
+		const VERSION     = '0.1.3';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -45,8 +45,9 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const MAX_FEED    = 209715200; // 200 MB.
 		const MAX_KEV     = 20971520;  // 20 MB.
 		const MAX_LOG     = 60;
+		const WF_REUSE_S  = 3600; // A manual check reuses a Wordfence list downloaded less than 1 hour ago (Wordfence limits downloads).
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.2';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.3';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -288,12 +289,20 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				$key         = self::decrypt( $s['wf_key'] );
 				$kev         = self::kev_ids();
 				$res['kev']  = is_array( $kev ) ? 'ok' : 'unavailable';
-				$res['vuln'] = ( '' !== $s['wf_key'] && '' === $key )
-					? array(
+				$prev        = isset( $state['last']['vuln'] ) && is_array( $state['last']['vuln'] ) ? $state['last']['vuln'] : array();
+				if ( '' !== $s['wf_key'] && '' === $key ) {
+					$res['vuln'] = array(
 						'status' => 'key_unreadable',
 						'list'   => array(),
-					)
-					: self::check_vulns( $inv, $key, is_array( $kev ) ? $kev : array() );
+					);
+				} elseif ( ! $send_mail && 'ok' === ( $prev['status'] ?? '' ) && time() - (int) ( $prev['at'] ?? 0 ) < self::WF_REUSE_S ) {
+					// Manual check: do not download the big list again within the hour.
+					$res['vuln']           = $prev;
+					$res['vuln']['reused'] = true;
+				} else {
+					$res['vuln']       = self::check_vulns( $inv, $key, is_array( $kev ) ? $kev : array() );
+					$res['vuln']['at'] = time();
+				}
 			}
 			$problems = self::problems( $res, $inv );
 			// A source that could not be read today keeps yesterday's problems (no false "solved", no repeated email).
@@ -447,10 +456,21 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			$code = is_wp_error( $r ) ? 0 : (int) wp_remote_retrieve_response_code( $r );
 			if ( 200 !== $code ) {
 				self::delete_tmp( $tmp );
-				$detail = is_wp_error( $r ) ? $r->get_error_message() : 'HTTP ' . $code;
+				$detail = is_wp_error( $r ) ? self::clean_text( $r->get_error_message() ) : 'HTTP ' . $code;
+				$retry  = is_wp_error( $r ) ? '' : self::clean_text( (string) wp_remote_retrieve_header( $r, 'retry-after' ) );
+				if ( '' !== $retry ) {
+					$detail .= ', Retry-After: ' . mb_substr( $retry, 0, 40 );
+				}
 				self::log( 'Wordfence feed unavailable (' . $detail . ').' );
+				if ( 401 === $code || 403 === $code ) {
+					$status = 'bad_key';
+				} elseif ( 429 === $code ) {
+					$status = 'rate_limited';
+				} else {
+					$status = 'unavailable';
+				}
 				return array(
-					'status' => ( 401 === $code || 403 === $code ) ? 'bad_key' : 'unavailable',
+					'status' => $status,
 					'detail' => $detail,
 					'list'   => array(),
 				);
@@ -465,7 +485,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				self::log( 'Wordfence feed unreadable (' . $size . ' bytes, ' . $count . ' records).' );
 				return array(
 					'status' => 'unavailable',
-					'detail' => 'empty or truncated feed',
+					'detail' => sprintf( 'empty or truncated list: %d bytes, %d records', $size, $count ),
 					'list'   => array(),
 				);
 			}
@@ -1527,9 +1547,19 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				'bad_key'     => __( 'Known vulnerabilities: Wordfence refused the key. Check it in your Wordfence account.', 'lumi-sentinelle-lite' ),
 				'unavailable' => __( 'Known vulnerabilities: Wordfence did not answer, will retry tomorrow.', 'lumi-sentinelle-lite' ),
 				'key_unreadable' => __( 'Known vulnerabilities: the saved key can no longer be read (the site security keys changed). Paste your Wordfence key again.', 'lumi-sentinelle-lite' ),
+				'rate_limited'   => __( 'Known vulnerabilities: Wordfence refused because of too many downloads in a short time. Wait at least one hour; the daily check will retry.', 'lumi-sentinelle-lite' ),
 			);
 			if ( isset( $vmap[ $vs ] ) ) {
-				$l[] = $vmap[ $vs ];
+				$line = $vmap[ $vs ];
+				if ( ! empty( $last['vuln']['detail'] ) ) {
+					/* translators: %s: technical detail, e.g. HTTP 429 */
+					$line .= ' ' . sprintf( __( '(Technical detail: %s)', 'lumi-sentinelle-lite' ), $last['vuln']['detail'] );
+				}
+				$l[] = $line;
+			}
+			if ( 'ok' === $vs && ! empty( $last['vuln']['reused'] ) && ! empty( $last['vuln']['at'] ) ) {
+				/* translators: %s: time */
+				$l[] = sprintf( __( 'Wordfence list downloaded at %s reused (a manual check downloads it at most once an hour).', 'lumi-sentinelle-lite' ), wp_date( get_option( 'time_format' ), (int) $last['vuln']['at'] ) );
 			}
 			if ( 'ok' === $vs && isset( $last['vuln']['records'] ) ) {
 				$l[] = sprintf(
@@ -1573,6 +1603,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			check_admin_referer( 'lumi_sentinelle_lite_save' );
 			$s            = self::settings();
 			$msg          = 'saved';
+			$old_key      = $s['wf_key'];
 			$before       = $s['consent'];
 			$s['consent'] = ! empty( $_POST['lsl_consent'] );
 			$email        = isset( $_POST['lsl_email'] ) ? sanitize_email( wp_unslash( $_POST['lsl_email'] ) ) : '';
@@ -1590,6 +1621,12 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			if ( $before !== $s['consent'] ) {
 				$who = wp_get_current_user();
 				self::log( ( $s['consent'] ? 'Online checks allowed by ' : 'Online checks turned off by ' ) . sanitize_user( $who->user_login ) . '.' );
+			}
+			if ( $s['wf_key'] !== $old_key ) {
+				// New or deleted key: the next manual check downloads the list again.
+				$state = self::state();
+				unset( $state['last']['vuln'] );
+				update_option( self::STATE, $state, false );
 			}
 			update_option( self::OPT, $s, false );
 			wp_safe_redirect( self::page_url( $msg ) );
