@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
@@ -29,7 +29,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.0';
+		const VERSION     = '0.1.1';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -46,7 +46,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const MAX_KEV     = 20971520;  // 20 MB.
 		const MAX_LOG     = 60;
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.0';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.1';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -457,7 +457,8 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			}
 			$size  = (int) filesize( $tmp );
 			$count = 0;
-			$list  = $size < self::MAX_FEED ? self::search_feed( $tmp, $inv, $kev, $count ) : array();
+			$stats = array();
+			$list  = $size < self::MAX_FEED ? self::search_feed( $tmp, $inv, $kev, $count, $stats ) : array();
 			self::delete_tmp( $tmp );
 			if ( $size >= self::MAX_FEED || $count < 1 ) {
 				// Cut or empty list: never say "checked" on a partial list.
@@ -469,9 +470,11 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				);
 			}
 			return array(
-				'status'  => 'ok',
-				'records' => $count,
-				'list'    => $list,
+				'status'    => 'ok',
+				'records'   => $count,
+				'cve_field' => (int) ( $stats['field'] ?? 0 ),
+				'cve_any'   => (int) ( $stats['any'] ?? 0 ),
+				'list'      => $list,
 			);
 		}
 
@@ -495,13 +498,24 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		 * @param int    $count Output: records read.
 		 * @return array
 		 */
-		public static function search_feed( $file, array $inv, array $kev, &$count = 0 ) {
+		public static function search_feed( $file, array $inv, array $kev, &$count = 0, &$cve_stats = array() ) {
+			$cve_stats = array(
+				'field' => 0,
+				'any'   => 0,
+			);
 			$wanted = self::wanted( $inv );
 			$all    = array_merge( array_keys( $wanted['plugin'] ), array_keys( $wanted['theme'] ), array( 'wordpress' ) );
 			$found  = array();
 			$count = self::each_json_record(
 				$file,
-				function ( $raw ) use ( $wanted, $all, $inv, $kev, &$found ) {
+				function ( $raw ) use ( $wanted, $all, $inv, $kev, &$found, &$cve_stats ) {
+					// Diagnostic: how many records carry a CVE id (needed to match the KEV catalog).
+					if ( preg_match( '/"cve"\s*:\s*"CVE-\d{4}-\d{4,}"/', $raw ) ) {
+						++$cve_stats['field'];
+					}
+					if ( preg_match( '/CVE-\d{4}-\d{4,}/', $raw ) ) {
+						++$cve_stats['any'];
+					}
 					if ( ! preg_match_all( '/"slug"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/', $raw, $m ) ) {
 						return;
 					}
@@ -1516,6 +1530,15 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			);
 			if ( isset( $vmap[ $vs ] ) ) {
 				$l[] = $vmap[ $vs ];
+			}
+			if ( 'ok' === $vs && isset( $last['vuln']['records'] ) ) {
+				$l[] = sprintf(
+					/* translators: 1: records read, 2: records with a "cve" field, 3: records with a CVE id anywhere */
+					__( 'Wordfence list: %1$d records read, %2$d with a CVE number field, %3$d with a CVE number anywhere (needed to spot exploited vulnerabilities).', 'lumi-sentinelle-lite' ),
+					(int) $last['vuln']['records'],
+					(int) ( $last['vuln']['cve_field'] ?? 0 ),
+					(int) ( $last['vuln']['cve_any'] ?? 0 )
+				);
 			}
 			$l[] = 'ok' === ( $last['kev'] ?? '' ) ? __( 'Exploited vulnerabilities list (CISA KEV): read.', 'lumi-sentinelle-lite' ) : __( 'Exploited vulnerabilities list (CISA KEV): unavailable, sorting without it.', 'lumi-sentinelle-lite' );
 			return $l;

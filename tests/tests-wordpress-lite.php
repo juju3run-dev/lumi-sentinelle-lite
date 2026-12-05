@@ -26,7 +26,7 @@ foreach ( array( '/tmp/lsl-kev-panne', '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', 
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.0', class_exists( $C ) && '0.1.0' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.1', class_exists( $C ) && '0.1.1' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -65,6 +65,8 @@ lsl_t( 'Thème désactivé avec faille : « À revoir »', isset( $p['vuln:theme
 lsl_t( 'Fichiers du cœur intacts : aucun problème « core »', ! array_filter( array_keys( $p ), fn( $x ) => 0 === strpos( $x, 'core:' ) ) );
 lsl_t( 'Akismet comparé avec ses sommes officielles', in_array( 'akismet', (array) $st['last']['plugins']['checked'], true ) );
 lsl_t( 'Hello Dolly (fichier seul) : « impossible à comparer »', in_array( 'hello', (array) $st['last']['plugins']['unchecked'], true ) );
+lsl_t( 'Compteur CVE : 4 fiches lues, 0 avec le champ « cve », 1 avec un numéro CVE ailleurs', 4 === $st['last']['vuln']['records'] && 0 === $st['last']['vuln']['cve_field'] && 1 === $st['last']['vuln']['cve_any'], wp_json_encode( array_intersect_key( $st['last']['vuln'], array_flip( array( 'records', 'cve_field', 'cve_any' ) ) ) ) );
+lsl_t( 'Compteur CVE affiché sur la page', (bool) array_filter( $C::status_lines( $st['last'] ), fn( $x ) => false !== strpos( $x, '4 records read' ) ) );
 lsl_t( 'Fichier temporaire de la liste effacé', ! glob( get_temp_dir() . '*lumi-sentinelle-lite-feed*' ) );
 
 // 3. Attaques simulées.

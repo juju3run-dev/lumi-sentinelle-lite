@@ -56,6 +56,7 @@ CFG
     wpcli "$v" plugin check lumi-sentinelle-lite --format=csv --fields=file,line,type,code,message > "$ICI/plugin-check-resultat.csv" 2>&1
     err=$(grep -c ',ERROR,' "$ICI/plugin-check-resultat.csv"); war=$(grep -c ',WARNING,' "$ICI/plugin-check-resultat.csv")
     grep -q -i "error:" "$ICI/plugin-check-resultat.csv" && head -3 "$ICI/plugin-check-resultat.csv"
+    grep -q -E "No errors found|^file,line,type" "$ICI/plugin-check-resultat.csv"; ligne "Plugin Check s'est vraiment lancé" $? "$(head -2 "$ICI/plugin-check-resultat.csv")"
     [ "$err" = 0 ]; ligne "Plugin Check : $err ERROR, $war WARNING (détail : tests/plugin-check-resultat.csv)" $?
   fi
 done

@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Lumi Sentinelle Lite 0.1.0\n"
+"Project-Id-Version: Lumi Sentinelle Lite 0.1.1\n"
 "X-Domain: lumi-sentinelle-lite\n"
 
 msgid "Lumi Sentinelle Lite"
@@ -222,6 +222,9 @@ msgstr "Failles connues : Wordfence n’a pas répondu, nouvel essai demain."
 
 msgid "Known vulnerabilities: the saved key can no longer be read (the site security keys changed). Paste your Wordfence key again."
 msgstr "Failles connues : la clé enregistrée ne peut plus être lue (les clés de sécurité du site ont changé). Collez de nouveau votre clé Wordfence."
+
+msgid "Wordfence list: %1$d records read, %2$d with a CVE number field, %3$d with a CVE number anywhere (needed to spot exploited vulnerabilities)."
+msgstr "Liste Wordfence : %1$d fiches lues, %2$d avec un champ « numéro CVE », %3$d avec un numéro CVE quelque part (nécessaire pour repérer les failles déjà exploitées)."
 
 msgid "Exploited vulnerabilities list (CISA KEV): read."
 msgstr "Liste des failles déjà exploitées (CISA KEV) : lue."

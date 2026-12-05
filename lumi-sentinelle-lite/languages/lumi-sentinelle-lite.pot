@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Lumi Sentinelle Lite 0.1.0\n"
+"Project-Id-Version: Lumi Sentinelle Lite 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lsl\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T13:17:16+00:00\n"
+"POT-Creation-Date: 2026-12-05T15:11:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lumi-sentinelle-lite\n"
@@ -29,325 +29,331 @@ msgstr ""
 msgid "Justin Lorthiois"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1066
-#: lumi-sentinelle-lite.php:1548
-#: lumi-sentinelle-lite.php:1579
+#: lumi-sentinelle-lite.php:1080
+#: lumi-sentinelle-lite.php:1571
+#: lumi-sentinelle-lite.php:1602
 msgid "Not allowed."
 msgstr ""
 
 #. translators: %s: user login
-#: lumi-sentinelle-lite.php:1168
+#: lumi-sentinelle-lite.php:1182
 #, php-format
 msgid "New administrator account: %s. If you did not create it, someone may have taken control of the site."
 msgstr ""
 
 #. translators: %s: file path
-#: lumi-sentinelle-lite.php:1179
+#: lumi-sentinelle-lite.php:1193
 #, php-format
 msgid "A WordPress core file was changed: %s."
 msgstr ""
 
 #. translators: %s: file path
-#: lumi-sentinelle-lite.php:1181
+#: lumi-sentinelle-lite.php:1195
 #, php-format
 msgid "Unknown PHP file inside WordPress core folders: %s."
 msgstr ""
 
 #. translators: %s: file path
-#: lumi-sentinelle-lite.php:1188
+#: lumi-sentinelle-lite.php:1202
 #, php-format
 msgid "A WordPress core file is missing: %s."
 msgstr ""
 
 #. translators: %s: file path
-#: lumi-sentinelle-lite.php:1193
+#: lumi-sentinelle-lite.php:1207
 #, php-format
 msgid "A plugin file differs from the WordPress.org version: %s."
 msgstr ""
 
 #. translators: %s: file path
-#: lumi-sentinelle-lite.php:1197
+#: lumi-sentinelle-lite.php:1211
 #, php-format
 msgid "Unknown PHP file inside a WordPress.org plugin: %s."
 msgstr ""
 
 #. translators: %s: version numbers
-#: lumi-sentinelle-lite.php:1210
+#: lumi-sentinelle-lite.php:1224
 #, php-format
 msgid "Fixed in version %s: update it."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1211
+#: lumi-sentinelle-lite.php:1225
 msgid "No fixed version yet: consider deactivating or replacing it."
 msgstr ""
 
 #. translators: 1: plugin/theme name, 2: installed version, 3: vulnerability title
-#: lumi-sentinelle-lite.php:1214
+#: lumi-sentinelle-lite.php:1228
 #, php-format
 msgid "%1$s %2$s has a known vulnerability: %3$s."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1220
+#: lumi-sentinelle-lite.php:1234
 msgid "This vulnerability is already being exploited (CISA KEV catalog)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1223
+#: lumi-sentinelle-lite.php:1237
 msgid "It is inactive: delete it if you do not use it."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1228
+#: lumi-sentinelle-lite.php:1242
 msgid "The theme and plugin file editor is enabled: a stolen admin account can change the site code in two clicks."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1229
+#: lumi-sentinelle-lite.php:1243
 msgid "Error messages are shown to visitors: they give hints to attackers."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1230
+#: lumi-sentinelle-lite.php:1244
 msgid "An administrator account is called \"admin\": it is the first login robots try."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1231
+#: lumi-sentinelle-lite.php:1245
 msgid "This PHP version no longer receives security fixes: ask your host to upgrade it."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1232
+#: lumi-sentinelle-lite.php:1246
 msgid "This PHP version will stop receiving security fixes within 90 days."
 msgstr ""
 
 #. translators: %s: plugin name
-#: lumi-sentinelle-lite.php:1284
+#: lumi-sentinelle-lite.php:1298
 #, php-format
 msgid "Plugin \"%s\""
 msgstr ""
 
 #. translators: %s: theme name
-#: lumi-sentinelle-lite.php:1288
+#: lumi-sentinelle-lite.php:1302
 #, php-format
 msgid "Theme \"%s\""
 msgstr ""
 
 #. translators: %s: site name
-#: lumi-sentinelle-lite.php:1309
+#: lumi-sentinelle-lite.php:1323
 #, php-format
 msgid "[URGENT] Security alert on %s"
 msgstr ""
 
 #. translators: %s: site name
-#: lumi-sentinelle-lite.php:1311
+#: lumi-sentinelle-lite.php:1325
 #, php-format
 msgid "Security alert on %s"
 msgstr ""
 
 #. translators: %s: site address
-#: lumi-sentinelle-lite.php:1313
+#: lumi-sentinelle-lite.php:1327
 #, php-format
 msgid "Lumi Sentinelle Lite found new points to check on %s:"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1318
+#: lumi-sentinelle-lite.php:1332
 msgid "Proof:"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1327
+#: lumi-sentinelle-lite.php:1341
 msgid "Nothing was changed on your site. Full list:"
 msgstr ""
 
 #. translators: %d: number of problems
-#: lumi-sentinelle-lite.php:1329
+#: lumi-sentinelle-lite.php:1343
 #, php-format
 msgid "%d point is currently listed."
 msgid_plural "%d points are currently listed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lumi-sentinelle-lite.php:1343
-#: lumi-sentinelle-lite.php:1532
+#: lumi-sentinelle-lite.php:1357
+#: lumi-sentinelle-lite.php:1555
 msgid "Vulnerability data: Wordfence Intelligence."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1348
-#: lumi-sentinelle-lite.php:1541
+#: lumi-sentinelle-lite.php:1362
+#: lumi-sentinelle-lite.php:1564
 msgid "Exploited vulnerabilities: CISA KEV catalog (CC0 1.0); no endorsement by CISA."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1368
-#: lumi-sentinelle-lite.php:1462
+#: lumi-sentinelle-lite.php:1382
+#: lumi-sentinelle-lite.php:1476
 msgid "Settings"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1394
+#: lumi-sentinelle-lite.php:1408
 msgid "Settings saved."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1395
+#: lumi-sentinelle-lite.php:1409
 msgid "Check done (no email is sent for a manual check)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1396
+#: lumi-sentinelle-lite.php:1410
 msgid "A check is already running. Try again in a minute."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1397
+#: lumi-sentinelle-lite.php:1411
 msgid "Administrators accepted."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1398
+#: lumi-sentinelle-lite.php:1412
 msgid "Settings saved, but the key was NOT saved: it does not look like a Wordfence API key (letters, numbers, dots, dashes; 16 characters or more)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1404
+#: lumi-sentinelle-lite.php:1418
 msgid "A read-only check runs every day at 06:30 (site time). New problems are emailed. Nothing is ever changed, blocked or deleted on your site."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1406
+#: lumi-sentinelle-lite.php:1420
 msgid "Online checks are off: only administrators and settings are checked. Tick the consent box below to compare your files with WordPress.org and look for known vulnerabilities."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1408
+#: lumi-sentinelle-lite.php:1422
 msgid "No Wordfence Intelligence key: known vulnerabilities are not checked. The key is free (see below)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1412
+#: lumi-sentinelle-lite.php:1426
 msgid "Results"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1414
+#: lumi-sentinelle-lite.php:1428
 msgid "No check yet."
 msgstr ""
 
 #. translators: %s: date and time
-#: lumi-sentinelle-lite.php:1417
+#: lumi-sentinelle-lite.php:1431
 #, php-format
 msgid "Last check: %s"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1424
+#: lumi-sentinelle-lite.php:1438
 msgid "No problem found."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1427
+#: lumi-sentinelle-lite.php:1441
 msgid "Urgent"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1428
+#: lumi-sentinelle-lite.php:1442
 msgid "Important"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1429
+#: lumi-sentinelle-lite.php:1443
 msgid "To review"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1431
+#: lumi-sentinelle-lite.php:1445
 msgid "Level"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1431
+#: lumi-sentinelle-lite.php:1445
 msgid "What"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1431
+#: lumi-sentinelle-lite.php:1445
 msgid "Proof"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1436
+#: lumi-sentinelle-lite.php:1450
 msgid "Details"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1449
+#: lumi-sentinelle-lite.php:1463
 msgid "I know these new administrators"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1458
+#: lumi-sentinelle-lite.php:1472
 msgid "Run the check now"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1467
+#: lumi-sentinelle-lite.php:1481
 msgid "Online checks"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1468
+#: lumi-sentinelle-lite.php:1482
 msgid "I agree that this site contacts WordPress.org (official checksums), CISA (KEV catalog) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, \"External services\"."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1469
+#: lumi-sentinelle-lite.php:1483
 msgid "Wordfence Intelligence API key"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1470
+#: lumi-sentinelle-lite.php:1484
 msgid "Key saved (hidden). Paste a new one to replace it."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1472
+#: lumi-sentinelle-lite.php:1486
 msgid "Delete the saved key"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1474
+#: lumi-sentinelle-lite.php:1488
 msgid "Free: create an account on wordfence.com, then Account > Integrations > create an API key. Keep it private: it is stored encrypted and never shown again."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1475
+#: lumi-sentinelle-lite.php:1489
 msgid "Alert email"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1476
+#: lumi-sentinelle-lite.php:1490
 msgid "Empty = the site administration email address."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1478
+#: lumi-sentinelle-lite.php:1492
 msgid "Save"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1482
+#: lumi-sentinelle-lite.php:1496
 msgid "Need human follow-up or help after an alert?"
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1495
+#: lumi-sentinelle-lite.php:1509
 msgid "Online checks: off (consent not given)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1499
+#: lumi-sentinelle-lite.php:1513
 msgid "WordPress core files: compared with WordPress.org."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1499
+#: lumi-sentinelle-lite.php:1513
 msgid "WordPress core files: WordPress.org did not answer, will retry tomorrow."
 msgstr ""
 
 #. translators: 1: checked count, 2: not on WordPress.org count, 3: errors count, 4: postponed count
-#: lumi-sentinelle-lite.php:1503
+#: lumi-sentinelle-lite.php:1517
 #, php-format
 msgid "Plugins: %1$d compared, %2$d not on WordPress.org (cannot be compared), %3$d without answer, %4$d postponed to the next check."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1511
+#: lumi-sentinelle-lite.php:1525
 msgid "Known vulnerabilities: checked (Wordfence Intelligence)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1512
+#: lumi-sentinelle-lite.php:1526
 msgid "Known vulnerabilities: not checked (no Wordfence key)."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1513
+#: lumi-sentinelle-lite.php:1527
 msgid "Known vulnerabilities: Wordfence refused the key. Check it in your Wordfence account."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1514
+#: lumi-sentinelle-lite.php:1528
 msgid "Known vulnerabilities: Wordfence did not answer, will retry tomorrow."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1515
+#: lumi-sentinelle-lite.php:1529
 msgid "Known vulnerabilities: the saved key can no longer be read (the site security keys changed). Paste your Wordfence key again."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1520
+#. translators: 1: records read, 2: records with a "cve" field, 3: records with a CVE id anywhere
+#: lumi-sentinelle-lite.php:1537
+#, php-format
+msgid "Wordfence list: %1$d records read, %2$d with a CVE number field, %3$d with a CVE number anywhere (needed to spot exploited vulnerabilities)."
+msgstr ""
+
+#: lumi-sentinelle-lite.php:1543
 msgid "Exploited vulnerabilities list (CISA KEV): read."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1520
+#: lumi-sentinelle-lite.php:1543
 msgid "Exploited vulnerabilities list (CISA KEV): unavailable, sorting without it."
 msgstr ""
 
-#: lumi-sentinelle-lite.php:1541
+#: lumi-sentinelle-lite.php:1564
 msgid "License"
 msgstr ""
