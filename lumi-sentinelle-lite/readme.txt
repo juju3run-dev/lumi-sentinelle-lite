@@ -4,7 +4,7 @@ Tags: security, vulnerability, file integrity, monitoring, alerts
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a l
 The plugin stores, in your own database: its settings (the Wordfence key encrypted with your site salts), the last results, the list of known administrator logins, and a short log (60 lines). Alerts are emailed to the site administration address, or to the address you choose. Nothing is sent to the plugin author.
 
 == Changelog ==
+
+= 0.1.2 =
+* The Wordfence key field tells browsers and password managers not to fill in the site login password.
 
 = 0.1.1 =
 * The plugin page shows how many vulnerability records carry a CVE number (used to spot exploited vulnerabilities).

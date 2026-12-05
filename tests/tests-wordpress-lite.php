@@ -26,7 +26,7 @@ foreach ( array( '/tmp/lsl-kev-panne', '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', 
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.1', class_exists( $C ) && '0.1.1' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.2', class_exists( $C ) && '0.1.2' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -101,6 +101,7 @@ ob_start();
 $C::page();
 $h = ob_get_clean();
 lsl_t( 'Page : titre de la faille échappé (pas de <script> brut)', false === strpos( $h, '<script>x</script>' ) && false !== strpos( $h, '&lt;script&gt;' ) );
+lsl_t( 'Page : champ de la clé protégé contre le remplissage automatique du mot de passe', false !== strpos( $h, 'name="lsl_key" class="regular-text" autocomplete="new-password"' ) );
 lsl_t( 'Page : clé jamais affichée', false === strpos( $h, 'CLEDETEST' ) );
 lsl_t( 'Page : un seul lien d\'aide vers l\'auteur', 1 === substr_count( $h, 'justinlorthiois.fr' ) );
 lsl_t( 'Page : bouton « Je connais ces nouveaux administrateurs »', false !== strpos( $h, 'lumi_sentinelle_lite_admins_ok' ) );

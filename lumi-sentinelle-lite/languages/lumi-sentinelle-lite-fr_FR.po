@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Lumi Sentinelle Lite 0.1.1\n"
+"Project-Id-Version: Lumi Sentinelle Lite 0.1.2\n"
 "X-Domain: lumi-sentinelle-lite\n"
 
 msgid "Lumi Sentinelle Lite"

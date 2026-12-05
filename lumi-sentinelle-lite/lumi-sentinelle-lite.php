@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
@@ -29,7 +29,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.1';
+		const VERSION     = '0.1.2';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -46,7 +46,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const MAX_KEV     = 20971520;  // 20 MB.
 		const MAX_LOG     = 60;
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.1';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.2';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -1481,7 +1481,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			echo '<tr><th scope="row">' . esc_html__( 'Online checks', 'lumi-sentinelle-lite' ) . '</th><td><label><input type="checkbox" name="lsl_consent" value="1"' . checked( $s['consent'], true, false ) . '> ';
 			echo esc_html__( 'I agree that this site contacts WordPress.org (official checksums), CISA (KEV catalog) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, "External services".', 'lumi-sentinelle-lite' ) . '</label></td></tr>';
 			echo '<tr><th scope="row"><label for="lsl_key">' . esc_html__( 'Wordfence Intelligence API key', 'lumi-sentinelle-lite' ) . '</label></th><td>';
-			echo '<input type="password" id="lsl_key" name="lsl_key" class="regular-text" autocomplete="off" value="" placeholder="' . esc_attr( '' !== $s['wf_key'] ? __( 'Key saved (hidden). Paste a new one to replace it.', 'lumi-sentinelle-lite' ) : '' ) . '">';
+			echo '<input type="password" id="lsl_key" name="lsl_key" class="regular-text" autocomplete="new-password" data-lpignore="true" data-1p-ignore spellcheck="false" value="" placeholder="' . esc_attr( '' !== $s['wf_key'] ? __( 'Key saved (hidden). Paste a new one to replace it.', 'lumi-sentinelle-lite' ) : '' ) . '">';
 			if ( '' !== $s['wf_key'] ) {
 				echo ' <label><input type="checkbox" name="lsl_key_delete" value="1"> ' . esc_html__( 'Delete the saved key', 'lumi-sentinelle-lite' ) . '</label>';
 			}
