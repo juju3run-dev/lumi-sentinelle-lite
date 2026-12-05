@@ -183,7 +183,7 @@ update_option( $C::OPT, array_merge( $C::settings(), array( 'consent' => false )
 $C::check( false );
 lsl_t( 'Accord retiré : les problèmes « en ligne » disparaissent', ! array_filter( array_keys( $C::state()['problems'] ), fn( $x ) => 0 === strpos( $x, 'vuln:' ) || 0 === strpos( $x, 'core:' ) ) );
 
-// 11. Essai lumitest 0.1.2 du 05/12 (« Wordfence n'a pas répondu ») : vraie raison affichée, pas de téléchargements répétés.
+// 11. Essai sur le site de test, 0.1.2, 05/12 (« Wordfence n'a pas répondu ») : vraie raison affichée, pas de téléchargements répétés.
 update_option( $C::OPT, array( 'consent' => true, 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ), 'email' => '' ), false );
 delete_option( $C::STATE );
 touch( '/tmp/lsl-wf-429' );
