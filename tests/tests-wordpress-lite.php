@@ -21,12 +21,12 @@ $mails = '/tmp/lsl-mails.log';
 @unlink( $mails );
 @unlink( '/tmp/lsl-sommes.json' );
 @unlink( '/tmp/lsl-akismet.json' );
-foreach ( array( '/tmp/lsl-kev-panne', '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-wf-429', '/tmp/lsl-ua.log' ) as $f ) {
+foreach ( array( '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-wf-429', '/tmp/lsl-ua.log' ) as $f ) {
 	@unlink( $f );
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.3', class_exists( $C ) && '0.1.3' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.4', class_exists( $C ) && '0.1.4' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -51,12 +51,12 @@ $C::check( true );
 $st = $C::state();
 $p  = $st['problems'];
 $r  = (string) file_get_contents( $req );
-lsl_t( 'Avec accord : demandes à WordPress.org, CISA et Wordfence', false !== strpos( $r, 'api.wordpress.org' ) && false !== strpos( $r, 'cisa.gov' ) && false !== strpos( $r, 'wordfence.com' ) );
+lsl_t( 'Avec accord : demandes à WordPress.org et Wordfence, AUCUNE à CISA (KEV retiré en 0.1.4)', false !== strpos( $r, 'api.wordpress.org' ) && false !== strpos( $r, 'wordfence.com' ) && false === strpos( $r, 'cisa.gov' ) );
 lsl_t( 'Clé envoyée SEULEMENT à Wordfence', 1 === preg_match_all( '/Bearer /', $r ) && 1 === preg_match( '/wordfence\.com[^\n]*Bearer CLEDETEST/', $r ) );
-lsl_t( 'Aucune demande vers un autre site (ni vers l\'auteur)', 0 === preg_match( '#^(?!https://(api\.wordpress\.org|downloads\.wordpress\.org|www\.cisa\.gov|www\.wordfence\.com)/)#m', trim( $r ) ), $r );
+lsl_t( 'Aucune demande vers un autre site (ni vers l\'auteur)', 0 === preg_match( '#^(?!https://(api\.wordpress\.org|downloads\.wordpress\.org|www\.wordfence\.com)/)#m', trim( $r ) ), $r );
 $k = 'vuln:plugin:akismet:wf-1';
 lsl_t( 'Faille d\'Akismet trouvée', isset( $p[ $k ] ) );
-lsl_t( 'Faille déjà exploitée (KEV, CVE trouvée dans les références) : niveau Urgent si l\'extension est active, sinon À revoir', isset( $p[ $k ] ) && ( is_plugin_active( 'akismet/akismet.php' ) ? 'urgent' : 'info' ) === $p[ $k ]['level'], isset( $p[ $k ] ) ? $p[ $k ]['level'] : '' );
+lsl_t( 'Faille d\'une extension : « Important » si elle est active, sinon « À vérifier »', isset( $p[ $k ] ) && ( is_plugin_active( 'akismet/akismet.php' ) ? 'important' : 'info' ) === $p[ $k ]['level'], isset( $p[ $k ] ) ? $p[ $k ]['level'] : '' );
 lsl_t( 'Lien vers la fiche Wordfence gardé', isset( $p[ $k ] ) && 0 === strpos( $p[ $k ]['link'], 'https://www.wordfence.com/threat-intel/' ) );
 lsl_t( 'Mention Defiant + texte de licence gardés', isset( $p[ $k ] ) && 'Copyright 2012-2026 Defiant Inc.' === $p[ $k ]['rights'][1][0] && false !== strpos( $p[ $k ]['rights'][1][1], 'TEST' ) && false !== strpos( $p[ $k ]['rights'][0][0], 'subject to copyright' ) );
 lsl_t( 'Extension absente du site : pas signalée', ! isset( $p['vuln:plugin:pas-installee:wf-2'] ) );
@@ -65,8 +65,8 @@ lsl_t( 'Thème désactivé avec faille : « À revoir »', isset( $p['vuln:theme
 lsl_t( 'Fichiers du cœur intacts : aucun problème « core »', ! array_filter( array_keys( $p ), fn( $x ) => 0 === strpos( $x, 'core:' ) ) );
 lsl_t( 'Akismet comparé avec ses sommes officielles', in_array( 'akismet', (array) $st['last']['plugins']['checked'], true ) );
 lsl_t( 'Hello Dolly (fichier seul) : « impossible à comparer »', in_array( 'hello', (array) $st['last']['plugins']['unchecked'], true ) );
-lsl_t( 'Compteur CVE : 4 fiches lues, 0 avec le champ « cve », 1 avec un numéro CVE ailleurs', 4 === $st['last']['vuln']['records'] && 0 === $st['last']['vuln']['cve_field'] && 1 === $st['last']['vuln']['cve_any'], wp_json_encode( array_intersect_key( $st['last']['vuln'], array_flip( array( 'records', 'cve_field', 'cve_any' ) ) ) ) );
-lsl_t( 'Compteur CVE affiché sur la page', (bool) array_filter( $C::status_lines( $st['last'] ), fn( $x ) => false !== strpos( $x, '4 records read' ) ) );
+lsl_t( 'Nombre de fiches lues gardé (4)', 4 === $st['last']['vuln']['records'] );
+lsl_t( 'Nombre de fiches affiché sur la page', (bool) array_filter( $C::status_lines( $st['last'] ), fn( $x ) => false !== strpos( $x, '4 records read' ) ) );
 lsl_t( 'Fichier temporaire de la liste effacé', ! glob( get_temp_dir() . '*lumi-sentinelle-lite-feed*' ) );
 
 // 3. Attaques simulées.
@@ -84,12 +84,12 @@ lsl_t( 'Fichier du cœur modifié : Urgent', isset( $p['core:modified:wp-include
 lsl_t( 'Fichier PHP inconnu dans wp-includes : Urgent', isset( $p['core:unknown:wp-includes/porte-derobee-test.php'] ) );
 lsl_t( 'Fichier PHP en trop dans Akismet : Urgent', isset( $p['plugin:extra:akismet/porte-test.php'] ) );
 lsl_t( 'Nouvel administrateur : Urgent', isset( $p[ 'admin:' . $uid ] ) && 'urgent' === $p[ 'admin:' . $uid ]['level'] );
-lsl_t( 'Extension active avec faille exploitée : Urgent', isset( $p['vuln:plugin:akismet:wf-1'] ) && 'urgent' === $p['vuln:plugin:akismet:wf-1']['level'] );
+lsl_t( 'Extension active avec faille : Important', isset( $p['vuln:plugin:akismet:wf-1'] ) && 'important' === $p['vuln:plugin:akismet:wf-1']['level'] );
 $m = (string) @file_get_contents( $mails );
 lsl_t( '1 seul mail envoyé, à l\'adresse d\'administration', 1 === substr_count( $m, '=== ' ) && false !== strpos( $m, '=== ' . get_option( 'admin_email' ) . ' |' ) );
 lsl_t( 'Objet du mail : [URGENT]', false !== strpos( $m, '[URGENT]' ) );
 lsl_t( 'Mail : fichier modifié, nouvel admin, faille, lien de la fiche', false !== strpos( $m, 'wp-includes/version.php' ) && false !== strpos( $m, 'pirate_test' ) && false !== strpos( $m, 'threat-intel' ) );
-lsl_t( 'Mail : mentions Wordfence (Defiant + licence) et CISA', false !== strpos( $m, 'Defiant Inc.' ) && false !== strpos( $m, 'TEST' ) && false !== strpos( $m, 'CISA' ) );
+lsl_t( 'Mail : mentions Wordfence (Defiant + licence), plus aucune mention CISA', false !== strpos( $m, 'Defiant Inc.' ) && false !== strpos( $m, 'TEST' ) && false === strpos( $m, 'CISA' ) );
 lsl_t( 'Mail : texte de la faille en texte brut (balise <script> jamais interprétée, mail non HTML)', false === stripos( $m, 'Content-Type: text/html' ) );
 @unlink( $mails );
 $C::check( true );
@@ -150,17 +150,16 @@ unload_textdomain( 'lumi-sentinelle-lite' );
 // 10. Relecture du 05/12 : cas ajoutés.
 update_option( $C::OPT, array_merge( $C::settings(), array( 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ) ) ), false );
 delete_option( $C::STATE );
-touch( '/tmp/lsl-kev-panne' );
+deactivate_plugins( 'akismet/akismet.php' );
 @unlink( $mails );
 $C::check( true );
 $p = $C::state()['problems'];
-lsl_t( 'KEV en panne : faille active seulement « Important »', isset( $p['vuln:plugin:akismet:wf-1'] ) && 'important' === $p['vuln:plugin:akismet:wf-1']['level'] );
-lsl_t( 'Mail envoyé pour la faille « Important »', false !== strpos( (string) @file_get_contents( $mails ), 'akismet' ) || false !== strpos( (string) @file_get_contents( $mails ), 'Akismet' ) );
-unlink( '/tmp/lsl-kev-panne' );
+lsl_t( 'Extension désactivée avec faille : « À vérifier », AUCUN mail', isset( $p['vuln:plugin:akismet:wf-1'] ) && 'info' === $p['vuln:plugin:akismet:wf-1']['level'] && false === strpos( (string) @file_get_contents( $mails ), 'Akismet' ) );
+activate_plugin( 'akismet/akismet.php' );
 @unlink( $mails );
 $C::check( true );
 $m = (string) @file_get_contents( $mails );
-lsl_t( 'La même faille devient « déjà exploitée » (KEV revenu) : NOUVEAU mail [URGENT]', false !== strpos( $m, '[URGENT]' ) && false !== strpos( $m, 'CISA KEV' ) );
+lsl_t( 'La même extension est réactivée : la faille devient « Important », NOUVEAU mail', false !== strpos( $m, 'Akismet' ) );
 @unlink( $mails );
 touch( '/tmp/lsl-wf-panne' );
 $C::check( true );

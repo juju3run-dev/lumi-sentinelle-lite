@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.3
+ * Version:           0.1.4
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
@@ -29,7 +29,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.3';
+		const VERSION     = '0.1.4';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -37,17 +37,14 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const HOOK        = 'lumi_sentinelle_lite_daily';
 		const SLUG        = 'lumi-sentinelle-lite';
 		const URL_WF      = 'https://www.wordfence.com/api/intelligence/v3/vulnerabilities/scanner';
-		const URL_KEV     = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json';
-		const URL_KEV_LIC = 'https://www.cisa.gov/sites/default/files/licenses/kev/license.txt';
 		const URL_CHK_EXT = 'https://downloads.wordpress.org/plugin-checksums/';
 		const URL_HELP    = 'https://justinlorthiois.fr/';
 		const BUDGET_S    = 25;
 		const MAX_FEED    = 209715200; // 200 MB.
-		const MAX_KEV     = 20971520;  // 20 MB.
 		const MAX_LOG     = 60;
 		const WF_REUSE_S  = 3600; // A manual check reuses a Wordfence list downloaded less than 1 hour ago (Wordfence limits downloads).
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.3';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.4';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -287,8 +284,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					$state['cursor'] = (int) $res['plugins']['cursor'];
 				}
 				$key         = self::decrypt( $s['wf_key'] );
-				$kev         = self::kev_ids();
-				$res['kev']  = is_array( $kev ) ? 'ok' : 'unavailable';
 				$prev        = isset( $state['last']['vuln'] ) && is_array( $state['last']['vuln'] ) ? $state['last']['vuln'] : array();
 				if ( '' !== $s['wf_key'] && '' === $key ) {
 					$res['vuln'] = array(
@@ -300,7 +295,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					$res['vuln']           = $prev;
 					$res['vuln']['reused'] = true;
 				} else {
-					$res['vuln']       = self::check_vulns( $inv, $key, is_array( $kev ) ? $kev : array() );
+					$res['vuln']       = self::check_vulns( $inv, $key );
 					$res['vuln']['at'] = time();
 				}
 			}
@@ -325,7 +320,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			$new               = array();
 			foreach ( $problems as $id => $p ) {
 				$before = isset( $sent[ $id ]['level'] ) ? $rank[ $sent[ $id ]['level'] ] ?? 0 : -1;
-				// New, or worse than when it was emailed (e.g. now in the KEV catalog).
+				// New, or worse than when it was emailed (e.g. a plugin or theme was activated).
 				if ( 'info' !== $p['level'] && $rank[ $p['level'] ] > $before ) {
 					$new[ $id ] = $p;
 				}
@@ -425,10 +420,9 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		 *
 		 * @param array  $inv Inventory.
 		 * @param string $key Wordfence API key ('' = not set).
-		 * @param array  $kev Set of exploited CVE ids (keys).
 		 * @return array
 		 */
-		public static function check_vulns( array $inv, $key, array $kev ) {
+		public static function check_vulns( array $inv, $key ) {
 			if ( '' === (string) $key ) {
 				return array(
 					'status' => 'no_key',
@@ -477,8 +471,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			}
 			$size  = (int) filesize( $tmp );
 			$count = 0;
-			$stats = array();
-			$list  = $size < self::MAX_FEED ? self::search_feed( $tmp, $inv, $kev, $count, $stats ) : array();
+			$list  = $size < self::MAX_FEED ? self::search_feed( $tmp, $inv, $count ) : array();
 			self::delete_tmp( $tmp );
 			if ( $size >= self::MAX_FEED || $count < 1 ) {
 				// Cut or empty list: never say "checked" on a partial list.
@@ -490,11 +483,9 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				);
 			}
 			return array(
-				'status'    => 'ok',
-				'records'   => $count,
-				'cve_field' => (int) ( $stats['field'] ?? 0 ),
-				'cve_any'   => (int) ( $stats['any'] ?? 0 ),
-				'list'      => $list,
+				'status'  => 'ok',
+				'records' => $count,
+				'list'    => $list,
 			);
 		}
 
@@ -514,35 +505,23 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		 *
 		 * @param string $file Feed file.
 		 * @param array  $inv  Inventory.
-		 * @param array  $kev  Exploited CVE set.
 		 * @param int    $count Output: records read.
 		 * @return array
 		 */
-		public static function search_feed( $file, array $inv, array $kev, &$count = 0, &$cve_stats = array() ) {
-			$cve_stats = array(
-				'field' => 0,
-				'any'   => 0,
-			);
+		public static function search_feed( $file, array $inv, &$count = 0 ) {
 			$wanted = self::wanted( $inv );
 			$all    = array_merge( array_keys( $wanted['plugin'] ), array_keys( $wanted['theme'] ), array( 'wordpress' ) );
 			$found  = array();
 			$count = self::each_json_record(
 				$file,
-				function ( $raw ) use ( $wanted, $all, $inv, $kev, &$found, &$cve_stats ) {
-					// Diagnostic: how many records carry a CVE id (needed to match the KEV catalog).
-					if ( preg_match( '/"cve"\s*:\s*"CVE-\d{4}-\d{4,}"/', $raw ) ) {
-						++$cve_stats['field'];
-					}
-					if ( preg_match( '/CVE-\d{4}-\d{4,}/', $raw ) ) {
-						++$cve_stats['any'];
-					}
+				function ( $raw ) use ( $wanted, $all, $inv, &$found ) {
 					if ( ! preg_match_all( '/"slug"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/', $raw, $m ) ) {
 						return;
 					}
 					if ( ! array_intersect( array_map( 'stripcslashes', $m[1] ), $all ) ) {
 						return;
 					}
-					self::examine_record( json_decode( $raw, true ), md5( $raw ), $wanted, $inv, $kev, $found );
+					self::examine_record( json_decode( $raw, true ), md5( $raw ), $wanted, $inv, $found );
 				}
 			);
 			ksort( $found );
@@ -577,10 +556,9 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		 * @param string $alt_id Fallback id.
 		 * @param array  $wanted Installed versions.
 		 * @param array  $inv    Inventory.
-		 * @param array  $kev    Exploited CVE set.
 		 * @param array  $found  Output.
 		 */
-		public static function examine_record( $f, $alt_id, array $wanted, array $inv, array $kev, array &$found ) {
+		public static function examine_record( $f, $alt_id, array $wanted, array $inv, array &$found ) {
 			if ( ! is_array( $f ) || empty( $f['software'] ) || ! is_array( $f['software'] ) || ! empty( $f['informational'] ) ) {
 				return;
 			}
@@ -617,7 +595,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					'link'    => self::record_link( $f ),
 					'rights'  => self::record_rights( $f ),
 					'cves'    => $cves,
-					'kev'     => (bool) array_intersect_key( array_flip( $cves ), $kev ),
 				);
 			}
 		}
@@ -835,37 +812,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			}
 			fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the stream opened above.
 			return $n;
-		}
-
-		/**
-		 * Exploited CVE ids from the CISA KEV catalog (CC0), as array keys; null if unavailable (never blocking).
-		 *
-		 * @return array|null
-		 */
-		public static function kev_ids() {
-			$r = wp_remote_get(
-				self::URL_KEV,
-				array(
-					'timeout'             => 20,
-					'user-agent'          => self::UA,
-					'limit_response_size' => self::MAX_KEV,
-				)
-			);
-			if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
-				self::log( 'CISA KEV catalog unavailable: sorting without it.' );
-				return null;
-			}
-			$d = json_decode( (string) wp_remote_retrieve_body( $r ), true );
-			if ( ! is_array( $d ) || empty( $d['vulnerabilities'] ) || ! is_array( $d['vulnerabilities'] ) ) {
-				return null;
-			}
-			$ids = array();
-			foreach ( $d['vulnerabilities'] as $v ) {
-				if ( is_array( $v ) && isset( $v['cveID'] ) && is_string( $v['cveID'] ) && preg_match( '/^CVE-\d{4}-\d{4,}$/D', $v['cveID'] ) ) {
-					$ids[ $v['cveID'] ] = true;
-				}
-			}
-			return $ids ? $ids : null;
 		}
 
 		/* ---------- 3b. WordPress core files (official WordPress.org checksums) ---------- */
@@ -1232,9 +1178,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			}
 			foreach ( (array) ( $res['vuln']['list'] ?? array() ) as $id => $v ) {
 				$name = self::software_name( $v, $inv );
-				if ( $v['kev'] && $v['active'] ) {
-					$level = 'urgent';
-				} elseif ( $v['active'] ) {
+				if ( $v['active'] ) {
 					$level = 'important';
 				} else {
 					$level = 'info';
@@ -1250,9 +1194,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					$v['version'],
 					$v['title']
 				) . ' ' . $fix;
-				if ( $v['kev'] ) {
-					$text .= ' ' . __( 'This vulnerability is already being exploited (CISA KEV catalog).', 'lumi-sentinelle-lite' );
-				}
 				if ( ! $v['active'] ) {
 					$text .= ' ' . __( 'It is inactive: delete it if you do not use it.', 'lumi-sentinelle-lite' );
 				}
@@ -1379,7 +1320,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					$t .= $r[0] . ( '' !== $r[1] ? ' ' . $r[1] : '' ) . ( '' !== $r[2] ? ' (' . $r[2] . ')' : '' ) . "\n";
 				}
 			}
-			$t .= __( 'Exploited vulnerabilities: CISA KEV catalog (CC0 1.0); no endorsement by CISA.', 'lumi-sentinelle-lite' ) . "\n";
 			return $t;
 		}
 
@@ -1499,7 +1439,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			echo '<input type="hidden" name="action" value="lumi_sentinelle_lite_save">';
 			echo '<table class="form-table" role="presentation"><tbody>';
 			echo '<tr><th scope="row">' . esc_html__( 'Online checks', 'lumi-sentinelle-lite' ) . '</th><td><label><input type="checkbox" name="lsl_consent" value="1"' . checked( $s['consent'], true, false ) . '> ';
-			echo esc_html__( 'I agree that this site contacts WordPress.org (official checksums), CISA (KEV catalog) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, "External services".', 'lumi-sentinelle-lite' ) . '</label></td></tr>';
+			echo esc_html__( 'I agree that this site contacts WordPress.org (official checksums) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, "External services".', 'lumi-sentinelle-lite' ) . '</label></td></tr>';
 			echo '<tr><th scope="row"><label for="lsl_key">' . esc_html__( 'Wordfence Intelligence API key', 'lumi-sentinelle-lite' ) . '</label></th><td>';
 			echo '<input type="password" id="lsl_key" name="lsl_key" class="regular-text" autocomplete="new-password" data-lpignore="true" data-1p-ignore spellcheck="false" value="" placeholder="' . esc_attr( '' !== $s['wf_key'] ? __( 'Key saved (hidden). Paste a new one to replace it.', 'lumi-sentinelle-lite' ) : '' ) . '">';
 			if ( '' !== $s['wf_key'] ) {
@@ -1557,20 +1497,14 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 				}
 				$l[] = $line;
 			}
+			if ( 'ok' === $vs && isset( $last['vuln']['records'] ) ) {
+				/* translators: %d: number of records */
+				$l[] = sprintf( __( 'Wordfence list: %d records read.', 'lumi-sentinelle-lite' ), (int) $last['vuln']['records'] );
+			}
 			if ( 'ok' === $vs && ! empty( $last['vuln']['reused'] ) && ! empty( $last['vuln']['at'] ) ) {
 				/* translators: %s: time */
 				$l[] = sprintf( __( 'Wordfence list downloaded at %s reused (a manual check downloads it at most once an hour).', 'lumi-sentinelle-lite' ), wp_date( get_option( 'time_format' ), (int) $last['vuln']['at'] ) );
 			}
-			if ( 'ok' === $vs && isset( $last['vuln']['records'] ) ) {
-				$l[] = sprintf(
-					/* translators: 1: records read, 2: records with a "cve" field, 3: records with a CVE id anywhere */
-					__( 'Wordfence list: %1$d records read, %2$d with a CVE number field, %3$d with a CVE number anywhere (needed to spot exploited vulnerabilities).', 'lumi-sentinelle-lite' ),
-					(int) $last['vuln']['records'],
-					(int) ( $last['vuln']['cve_field'] ?? 0 ),
-					(int) ( $last['vuln']['cve_any'] ?? 0 )
-				);
-			}
-			$l[] = 'ok' === ( $last['kev'] ?? '' ) ? __( 'Exploited vulnerabilities list (CISA KEV): read.', 'lumi-sentinelle-lite' ) : __( 'Exploited vulnerabilities list (CISA KEV): unavailable, sorting without it.', 'lumi-sentinelle-lite' );
 			return $l;
 		}
 
@@ -1591,7 +1525,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 					echo '</p></details>';
 				}
 			}
-			echo '<p>' . esc_html__( 'Exploited vulnerabilities: CISA KEV catalog (CC0 1.0); no endorsement by CISA.', 'lumi-sentinelle-lite' ) . ' <a href="' . esc_url( self::URL_KEV_LIC ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'License', 'lumi-sentinelle-lite' ) . '</a></p>';
 			echo '</div>';
 		}
 

@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Lumi Sentinelle Lite 0.1.3\n"
+"Project-Id-Version: Lumi Sentinelle Lite 0.1.4\n"
 "X-Domain: lumi-sentinelle-lite\n"
 
 msgid "Lumi Sentinelle Lite"
@@ -46,9 +46,6 @@ msgstr "Pas encore de version corrigée : pensez à désactiver ou à remplacer 
 
 msgid "%1$s %2$s has a known vulnerability: %3$s."
 msgstr "%1$s %2$s a une faille connue : %3$s."
-
-msgid "This vulnerability is already being exploited (CISA KEV catalog)."
-msgstr "Cette faille est déjà exploitée par des pirates (catalogue KEV de CISA)."
 
 msgid "It is inactive: delete it if you do not use it."
 msgstr "Cet élément est inactif : supprimez-le si vous ne vous en servez pas."
@@ -96,9 +93,6 @@ msgstr[1] "%d points sont listés en ce moment."
 
 msgid "Vulnerability data: Wordfence Intelligence."
 msgstr "Informations sur les failles : Wordfence Intelligence."
-
-msgid "Exploited vulnerabilities: CISA KEV catalog (CC0 1.0); no endorsement by CISA."
-msgstr "Failles déjà exploitées : catalogue KEV de CISA (CC0 1.0) ; aucune approbation de CISA."
 
 msgid "Settings"
 msgstr "Réglages"
@@ -169,8 +163,8 @@ msgstr "Lancer le contrôle maintenant"
 msgid "Online checks"
 msgstr "Contrôles en ligne"
 
-msgid "I agree that this site contacts WordPress.org (official checksums), CISA (KEV catalog) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, \"External services\"."
-msgstr "J’accepte que ce site contacte, à chaque contrôle, WordPress.org (sommes de contrôle officielles), CISA (catalogue KEV) et, si une clé est enregistrée, Wordfence (liste des failles). WordPress.org reçoit la version de WordPress, la langue et l’adresse du site, ainsi que le nom de dossier et la version de chaque extension. Rien n’est envoyé à l’auteur de l’extension. Détails : readme, partie « External services »."
+msgid "I agree that this site contacts WordPress.org (official checksums) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, \"External services\"."
+msgstr "J’accepte que ce site contacte, à chaque contrôle, WordPress.org (sommes de contrôle officielles) et, si une clé est enregistrée, Wordfence (liste des failles). WordPress.org reçoit la version de WordPress, la langue et l’adresse du site, ainsi que le nom de dossier et la version de chaque extension. Rien n’est envoyé à l’auteur de l’extension. Détails : readme, partie « External services »."
 
 msgid "Wordfence Intelligence API key"
 msgstr "Clé API Wordfence Intelligence"
@@ -229,17 +223,8 @@ msgstr "Failles connues : Wordfence a refusé, trop de téléchargements en peu 
 msgid "(Technical detail: %s)"
 msgstr "(Détail technique : %s)"
 
+msgid "Wordfence list: %d records read."
+msgstr "Liste Wordfence : %d fiches lues."
+
 msgid "Wordfence list downloaded at %s reused (a manual check downloads it at most once an hour)."
 msgstr "Liste Wordfence téléchargée à %s réutilisée (un contrôle lancé à la main la télécharge au plus une fois par heure)."
-
-msgid "Wordfence list: %1$d records read, %2$d with a CVE number field, %3$d with a CVE number anywhere (needed to spot exploited vulnerabilities)."
-msgstr "Liste Wordfence : %1$d fiches lues, %2$d avec un champ « numéro CVE », %3$d avec un numéro CVE quelque part (nécessaire pour repérer les failles déjà exploitées)."
-
-msgid "Exploited vulnerabilities list (CISA KEV): read."
-msgstr "Liste des failles déjà exploitées (CISA KEV) : lue."
-
-msgid "Exploited vulnerabilities list (CISA KEV): unavailable, sorting without it."
-msgstr "Liste des failles déjà exploitées (CISA KEV) : indisponible, tri sans elle."
-
-msgid "License"
-msgstr "Licence"

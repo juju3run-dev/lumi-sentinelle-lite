@@ -4,7 +4,7 @@ Tags: security, vulnerability, file integrity, monitoring, alerts
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ A daily, read-only security check with email alerts. It never changes, blocks or
 
 Every day at 06:30 (site time), Lumi Sentinelle Lite looks at your site. Urgent and important findings are emailed to the site administrator; the rest is listed on the plugin page:
 
-* **Known vulnerabilities** in your installed plugins, themes and WordPress itself (Wordfence Intelligence, with your own free API key). Vulnerabilities already exploited in the wild (CISA KEV catalog) come first.
+* **Known vulnerabilities** in your installed plugins, themes and WordPress itself (Wordfence Intelligence, with your own free API key).
 * **Modified WordPress files**: core files and WordPress.org plugin files are compared with the official checksums. Unknown PHP files in core folders or in WordPress.org plugins are reported.
 * **New administrator accounts**, until you confirm you know them.
 * **Risky settings** (read-only, shown on the plugin page only): file editor enabled, errors shown to visitors, an account called "admin", PHP version without security fixes.
@@ -75,17 +75,17 @@ Privacy policy: https://wordpress.org/about/privacy/
 Used to download the public list of known WordPress vulnerabilities. Only used if you paste your own API key. Sent at each daily check, and at a manual check if the list is more than one hour old: your API key (in the Authorization header), your server IP address and the user agent "Lumi-Sentinelle-Lite" (no site address). Your list of plugins and themes is NOT sent: the list is downloaded and compared on your server.
 Terms: https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/ and https://www.wordfence.com/terms-of-service/ - Privacy policy: https://www.wordfence.com/privacy-policy/
 
-**CISA Known Exploited Vulnerabilities catalog** (www.cisa.gov)
-Used to know which vulnerabilities are already exploited, to sort alerts. Sent at each check: nothing except the request itself (your server IP address and the user agent "Lumi-Sentinelle-Lite").
-License (CC0 1.0): https://www.cisa.gov/sites/default/files/licenses/kev/license.txt - Privacy policy: https://www.cisa.gov/privacy-policy
-
-Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a link to its record and with the copyright notice and license provided in the record (Defiant, and MITRE for CVE data). Exploited vulnerabilities: CISA KEV catalog; this plugin is not endorsed by CISA.
+Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a link to its record and with the copyright notice and license provided in the record (Defiant, and MITRE for CVE data).
 
 == Privacy ==
 
 The plugin stores, in your own database: its settings (the Wordfence key encrypted with your site salts), the last results, the list of known administrator logins, and a short log (60 lines). Alerts are emailed to the site administration address, or to the address you choose. Nothing is sent to the plugin author.
 
 == Changelog ==
+
+= 0.1.4 =
+* The CISA KEV catalog is no longer used: the Wordfence list used by the plugin rarely carries CVE numbers, so the match could almost never work. It may come back once it works reliably.
+* The CVE counter is replaced by the number of vulnerability records read.
 
 = 0.1.3 =
 * When Wordfence cannot be reached, the plugin page shows the exact reason (HTTP code, network error, Retry-After).
