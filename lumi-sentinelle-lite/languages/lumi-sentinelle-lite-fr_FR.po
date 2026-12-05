@@ -1,0 +1,233 @@
+msgid ""
+msgstr ""
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Project-Id-Version: Lumi Sentinelle Lite 0.1.0\n"
+"X-Domain: lumi-sentinelle-lite\n"
+
+msgid "Lumi Sentinelle Lite"
+msgstr "Lumi Sentinelle Lite"
+
+msgid "Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site."
+msgstr "Contrôle de sécurité quotidien, en lecture seule : failles connues de vos extensions et thèmes, fichiers WordPress modifiés, nouveaux administrateurs et réglages à risque. Envoie une alerte par mail. Ne change rien sur votre site."
+
+msgid "Justin Lorthiois"
+msgstr "Justin Lorthiois"
+
+msgid "Not allowed."
+msgstr "Action non autorisée."
+
+msgid "New administrator account: %s. If you did not create it, someone may have taken control of the site."
+msgstr "Nouveau compte administrateur : %s. Si vous ne l’avez pas créé, quelqu’un a peut-être pris la main sur le site."
+
+msgid "A WordPress core file was changed: %s."
+msgstr "Un fichier de WordPress a été modifié : %s."
+
+msgid "Unknown PHP file inside WordPress core folders: %s."
+msgstr "Fichier PHP inconnu dans les dossiers de WordPress : %s."
+
+msgid "A WordPress core file is missing: %s."
+msgstr "Un fichier de WordPress manque : %s."
+
+msgid "A plugin file differs from the WordPress.org version: %s."
+msgstr "Un fichier d’extension diffère de la version de WordPress.org : %s."
+
+msgid "Unknown PHP file inside a WordPress.org plugin: %s."
+msgstr "Fichier PHP inconnu dans une extension de WordPress.org : %s."
+
+msgid "Fixed in version %s: update it."
+msgstr "Corrigé dans la version %s : faites la mise à jour."
+
+msgid "No fixed version yet: consider deactivating or replacing it."
+msgstr "Pas encore de version corrigée : pensez à désactiver ou à remplacer cet élément."
+
+msgid "%1$s %2$s has a known vulnerability: %3$s."
+msgstr "%1$s %2$s a une faille connue : %3$s."
+
+msgid "This vulnerability is already being exploited (CISA KEV catalog)."
+msgstr "Cette faille est déjà exploitée par des pirates (catalogue KEV de CISA)."
+
+msgid "It is inactive: delete it if you do not use it."
+msgstr "Cet élément est inactif : supprimez-le si vous ne vous en servez pas."
+
+msgid "The theme and plugin file editor is enabled: a stolen admin account can change the site code in two clicks."
+msgstr "L’éditeur de fichiers des thèmes et extensions est actif : un compte administrateur volé peut modifier le code du site en deux clics."
+
+msgid "Error messages are shown to visitors: they give hints to attackers."
+msgstr "Les messages d’erreur s’affichent aux visiteurs : ils donnent des indices aux pirates."
+
+msgid "An administrator account is called \"admin\": it is the first login robots try."
+msgstr "Un compte administrateur s’appelle « admin » : c’est le premier identifiant que les robots essaient."
+
+msgid "This PHP version no longer receives security fixes: ask your host to upgrade it."
+msgstr "Cette version de PHP ne reçoit plus de correctifs de sécurité : demandez à votre hébergeur de la mettre à jour."
+
+msgid "This PHP version will stop receiving security fixes within 90 days."
+msgstr "Cette version de PHP ne recevra plus de correctifs de sécurité dans moins de 90 jours."
+
+msgid "Plugin \"%s\""
+msgstr "Extension « %s »"
+
+msgid "Theme \"%s\""
+msgstr "Thème « %s »"
+
+msgid "[URGENT] Security alert on %s"
+msgstr "[URGENT] Alerte de sécurité sur %s"
+
+msgid "Security alert on %s"
+msgstr "Alerte de sécurité sur %s"
+
+msgid "Lumi Sentinelle Lite found new points to check on %s:"
+msgstr "Lumi Sentinelle Lite a trouvé de nouveaux points à vérifier sur %s :"
+
+msgid "Proof:"
+msgstr "Preuve :"
+
+msgid "Nothing was changed on your site. Full list:"
+msgstr "Rien n’a été changé sur votre site. Liste complète :"
+
+msgid "%d point is currently listed."
+msgid_plural "%d points are currently listed."
+msgstr[0] "%d point est listé en ce moment."
+msgstr[1] "%d points sont listés en ce moment."
+
+msgid "Vulnerability data: Wordfence Intelligence."
+msgstr "Informations sur les failles : Wordfence Intelligence."
+
+msgid "Exploited vulnerabilities: CISA KEV catalog (CC0 1.0); no endorsement by CISA."
+msgstr "Failles déjà exploitées : catalogue KEV de CISA (CC0 1.0) ; aucune approbation de CISA."
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "Settings saved."
+msgstr "Réglages enregistrés."
+
+msgid "Check done (no email is sent for a manual check)."
+msgstr "Contrôle terminé (aucun mail n’est envoyé pour un contrôle lancé à la main)."
+
+msgid "A check is already running. Try again in a minute."
+msgstr "Un contrôle est déjà en cours. Réessayez dans une minute."
+
+msgid "Administrators accepted."
+msgstr "Administrateurs acceptés."
+
+msgid "Settings saved, but the key was NOT saved: it does not look like a Wordfence API key (letters, numbers, dots, dashes; 16 characters or more)."
+msgstr "Réglages enregistrés, mais la clé n’a PAS été enregistrée : elle ne ressemble pas à une clé API Wordfence (lettres, chiffres, points, tirets ; 16 caractères ou plus)."
+
+msgid "A read-only check runs every day at 06:30 (site time). New problems are emailed. Nothing is ever changed, blocked or deleted on your site."
+msgstr "Un contrôle en lecture seule a lieu chaque jour à 6 h 30 (heure du site). Les nouveaux problèmes sont envoyés par mail. Rien n’est jamais changé, bloqué ni supprimé sur votre site."
+
+msgid "Online checks are off: only administrators and settings are checked. Tick the consent box below to compare your files with WordPress.org and look for known vulnerabilities."
+msgstr "Les contrôles en ligne sont coupés : seuls les administrateurs et les réglages sont vérifiés. Cochez la case d’accord ci-dessous pour comparer vos fichiers avec WordPress.org et chercher les failles connues."
+
+msgid "No Wordfence Intelligence key: known vulnerabilities are not checked. The key is free (see below)."
+msgstr "Pas de clé Wordfence Intelligence : les failles connues ne sont pas vérifiées. La clé est gratuite (voir plus bas)."
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "No check yet."
+msgstr "Aucun contrôle pour l’instant."
+
+msgid "Last check: %s"
+msgstr "Dernier contrôle : %s"
+
+msgid "No problem found."
+msgstr "Aucun problème trouvé."
+
+msgid "Urgent"
+msgstr "Urgent"
+
+msgid "Important"
+msgstr "Important"
+
+msgid "To review"
+msgstr "À vérifier"
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "What"
+msgstr "Problème"
+
+msgid "Proof"
+msgstr "Détail technique"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "I know these new administrators"
+msgstr "Je connais ces nouveaux administrateurs"
+
+msgid "Run the check now"
+msgstr "Lancer le contrôle maintenant"
+
+msgid "Online checks"
+msgstr "Contrôles en ligne"
+
+msgid "I agree that this site contacts WordPress.org (official checksums), CISA (KEV catalog) and, if a key is set, Wordfence (vulnerability list) at each check. WordPress.org receives your WordPress version, language and site address, and the folder name and version of each plugin. Nothing is sent to the plugin author. Details: readme, \"External services\"."
+msgstr "J’accepte que ce site contacte, à chaque contrôle, WordPress.org (sommes de contrôle officielles), CISA (catalogue KEV) et, si une clé est enregistrée, Wordfence (liste des failles). WordPress.org reçoit la version de WordPress, la langue et l’adresse du site, ainsi que le nom de dossier et la version de chaque extension. Rien n’est envoyé à l’auteur de l’extension. Détails : readme, partie « External services »."
+
+msgid "Wordfence Intelligence API key"
+msgstr "Clé API Wordfence Intelligence"
+
+msgid "Key saved (hidden). Paste a new one to replace it."
+msgstr "Clé enregistrée (cachée). Collez-en une nouvelle pour la remplacer."
+
+msgid "Delete the saved key"
+msgstr "Effacer la clé enregistrée"
+
+msgid "Free: create an account on wordfence.com, then Account > Integrations > create an API key. Keep it private: it is stored encrypted and never shown again."
+msgstr "Gratuit : créez un compte sur wordfence.com, puis Account > Integrations > créez une clé API. Gardez-la pour vous : elle est enregistrée chiffrée et n’est plus jamais affichée."
+
+msgid "Alert email"
+msgstr "Adresse des alertes"
+
+msgid "Empty = the site administration email address."
+msgstr "Vide = l’adresse mail d’administration du site."
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Need human follow-up or help after an alert?"
+msgstr "Besoin d’un suivi humain ou d’aide après une alerte ?"
+
+msgid "Online checks: off (consent not given)."
+msgstr "Contrôles en ligne : coupés (accord non donné)."
+
+msgid "WordPress core files: compared with WordPress.org."
+msgstr "Fichiers de WordPress : comparés avec WordPress.org."
+
+msgid "WordPress core files: WordPress.org did not answer, will retry tomorrow."
+msgstr "Fichiers de WordPress : WordPress.org n’a pas répondu, nouvel essai demain."
+
+msgid "Plugins: %1$d compared, %2$d not on WordPress.org (cannot be compared), %3$d without answer, %4$d postponed to the next check."
+msgstr "Extensions : %1$d comparées, %2$d absentes de WordPress.org (impossible à comparer), %3$d sans réponse, %4$d remises au prochain contrôle."
+
+msgid "Known vulnerabilities: checked (Wordfence Intelligence)."
+msgstr "Failles connues : vérifiées (Wordfence Intelligence)."
+
+msgid "Known vulnerabilities: not checked (no Wordfence key)."
+msgstr "Failles connues : pas vérifiées (pas de clé Wordfence)."
+
+msgid "Known vulnerabilities: Wordfence refused the key. Check it in your Wordfence account."
+msgstr "Failles connues : Wordfence a refusé la clé. Vérifiez-la dans votre compte Wordfence."
+
+msgid "Known vulnerabilities: Wordfence did not answer, will retry tomorrow."
+msgstr "Failles connues : Wordfence n’a pas répondu, nouvel essai demain."
+
+msgid "Known vulnerabilities: the saved key can no longer be read (the site security keys changed). Paste your Wordfence key again."
+msgstr "Failles connues : la clé enregistrée ne peut plus être lue (les clés de sécurité du site ont changé). Collez de nouveau votre clé Wordfence."
+
+msgid "Exploited vulnerabilities list (CISA KEV): read."
+msgstr "Liste des failles déjà exploitées (CISA KEV) : lue."
+
+msgid "Exploited vulnerabilities list (CISA KEV): unavailable, sorting without it."
+msgstr "Liste des failles déjà exploitées (CISA KEV) : indisponible, tri sans elle."
+
+msgid "License"
+msgstr "Licence"
