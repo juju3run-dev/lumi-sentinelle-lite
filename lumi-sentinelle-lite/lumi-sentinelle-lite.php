@@ -2,14 +2,13 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.4
+ * Version:           0.1.5
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       lumi-sentinelle-lite
- * Domain Path:       /languages
  *
  * READ-ONLY: this plugin never deletes, disables, updates or blocks anything. It only writes its own options
  * (lumi_sentinelle_lite_*) and one temporary file (the vulnerability list), deleted right after reading.
@@ -29,7 +28,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.4';
+		const VERSION     = '0.1.5';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -44,7 +43,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const MAX_LOG     = 60;
 		const WF_REUSE_S  = 3600; // A manual check reuses a Wordfence list downloaded less than 1 hour ago (Wordfence limits downloads).
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.4';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.5';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -63,18 +62,12 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		/** Hooks. */
 		public static function start() {
 			add_action( self::HOOK, array( __CLASS__, 'daily_check' ) );
-			add_action( 'init', array( __CLASS__, 'load_translations' ) );
 			add_action( 'init', array( __CLASS__, 'ensure_schedule' ) );
 			add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 			add_action( 'admin_post_lumi_sentinelle_lite_save', array( __CLASS__, 'save_settings' ) );
 			add_action( 'admin_post_lumi_sentinelle_lite_run', array( __CLASS__, 'run_now' ) );
 			add_action( 'admin_post_lumi_sentinelle_lite_admins_ok', array( __CLASS__, 'accept_admins' ) );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( __CLASS__, 'action_links' ) );
-		}
-
-		/** Bundled French translation (translate.wordpress.org files, when they exist, take priority). */
-		public static function load_translations() {
-			load_plugin_textdomain( 'lumi-sentinelle-lite', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- bundled fr_FR file for sites installed from the zip.
 		}
 
 		/** Activation: schedule the daily check (no online request here). */
@@ -253,9 +246,6 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		 * @return array
 		 */
 		private static function check_locked( $send_mail ) {
-			if ( function_exists( 'set_time_limit' ) ) {
-				@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- the vulnerability list can take a minute to download; may be disabled by the host; the check then keeps the host limit.
-			}
 			wp_raise_memory_limit( 'cron' );
 			self::delete_leftover_tmp();
 			$start = microtime( true );
@@ -431,6 +421,10 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			}
 			if ( ! function_exists( 'wp_tempnam' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( function_exists( 'set_time_limit' ) ) {
+				// Only here: the vulnerability list (about 40 MB) can take a minute to download.
+				@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- only around the feed download; may be disabled by the host, the check then keeps the host limit.
 			}
 			$tmp = wp_tempnam( 'lumi-sentinelle-lite-feed' );
 			$r   = wp_remote_get(

@@ -4,7 +4,7 @@ Tags: security, vulnerability, file integrity, monitoring, alerts
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,10 @@ Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a l
 The plugin stores, in your own database: its settings (the Wordfence key encrypted with your site salts), the last results, the list of known administrator logins, and a short log (60 lines). Alerts are emailed to the site administration address, or to the address you choose. Nothing is sent to the plugin author.
 
 == Changelog ==
+
+= 0.1.5 =
+* The longer time limit is now set only while the vulnerability list is downloaded.
+* Translations now come from translate.wordpress.org (no bundled language files).
 
 = 0.1.4 =
 * The CISA KEV catalog is no longer used: the Wordfence list used by the plugin rarely carries CVE numbers, so the match could almost never work. It may come back once it works reliably.

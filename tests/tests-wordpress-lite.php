@@ -26,7 +26,7 @@ foreach ( array( '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-wf-429', '/t
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.4', class_exists( $C ) && '0.1.4' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.5', class_exists( $C ) && '0.1.5' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -141,11 +141,13 @@ $r = $C::check( false );
 lsl_t( 'Deux contrôles en même temps : le 2e attend', ! empty( $r['busy'] ) );
 delete_option( $C::LOCK );
 
-// 9. Traduction française (fichier .mo livré).
-unload_textdomain( 'lumi-sentinelle-lite' );
-$mo_ok = load_textdomain( 'lumi-sentinelle-lite', WP_PLUGIN_DIR . '/lumi-sentinelle-lite/languages/lumi-sentinelle-lite-fr_FR.mo' );
-lsl_t( 'Traduction française lisible (fichier .mo)', $mo_ok && 'Résultats' === __( 'Results', 'lumi-sentinelle-lite' ), __( 'Results', 'lumi-sentinelle-lite' ) );
-unload_textdomain( 'lumi-sentinelle-lite' );
+// 9. Demandes de la pré-relecture wordpress.org (06/12) : pas de fichiers de langue, pas de load_plugin_textdomain, set_time_limit seulement autour du téléchargement Wordfence.
+$src = file_get_contents( WP_PLUGIN_DIR . '/lumi-sentinelle-lite/lumi-sentinelle-lite.php' );
+lsl_t( 'Aucun dossier languages dans le paquet', ! file_exists( WP_PLUGIN_DIR . '/lumi-sentinelle-lite/languages' ) );
+lsl_t( 'Plus de load_plugin_textdomain ni Domain Path', false === strpos( $src, 'load_plugin_textdomain' ) && false === strpos( $src, 'Domain Path' ) );
+$fn = substr( $src, strpos( $src, 'public static function check_vulns' ) );
+$fn = substr( $fn, 0, strpos( $fn, 'wp_remote_get' ) );
+lsl_t( 'set_time_limit une seule fois, juste avant le téléchargement Wordfence, après le test de la clé', 1 === substr_count( $src, '@set_time_limit(' ) && false !== strpos( $fn, '@set_time_limit(' ) && strpos( $fn, 'no_key' ) < strpos( $fn, '@set_time_limit(' ) );
 
 // 10. Relecture du 05/12 : cas ajoutés.
 update_option( $C::OPT, array_merge( $C::settings(), array( 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ) ) ), false );
