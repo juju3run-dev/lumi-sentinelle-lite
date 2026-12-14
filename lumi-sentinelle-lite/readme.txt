@@ -4,7 +4,7 @@ Tags: security, vulnerability, file integrity, monitoring, alerts
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,9 @@ Vulnerability data: Wordfence Intelligence. Each vulnerability is shown with a l
 The plugin stores, in your own database: its settings (the Wordfence key encrypted with your site salts), the last results, the list of known administrator logins, and a short log (60 lines). Alerts are emailed to the site administration address, or to the address you choose. Nothing is sent to the plugin author.
 
 == Changelog ==
+
+= 0.1.6 =
+* The host time limit is restored right after the vulnerability list download, whatever the result (it no longer affects other work in the same request, such as other WP-Cron tasks).
 
 = 0.1.5 =
 * The longer time limit is now set only while the vulnerability list is downloaded.

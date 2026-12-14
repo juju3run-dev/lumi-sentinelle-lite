@@ -26,7 +26,7 @@ foreach ( array( '/tmp/lsl-wf-panne', '/tmp/lsl-wf-vide', '/tmp/lsl-wf-429', '/t
 }
 $C = 'Lumi_Sentinelle_Lite';
 
-lsl_t( 'Extension chargée, version 0.1.5', class_exists( $C ) && '0.1.5' === $C::VERSION );
+lsl_t( 'Extension chargée, version 0.1.6', class_exists( $C ) && '0.1.6' === $C::VERSION );
 lsl_t( 'Contrôle du jour planifié (tâche WP-Cron)', (bool) wp_next_scheduled( $C::HOOK ) );
 $t = wp_next_scheduled( $C::HOOK );
 lsl_t( 'Planifié à 6 h 30, heure du site', '06:30' === wp_date( 'H:i', $t ), wp_date( 'H:i', $t ) );
@@ -147,7 +147,17 @@ lsl_t( 'Aucun dossier languages dans le paquet', ! file_exists( WP_PLUGIN_DIR . 
 lsl_t( 'Plus de load_plugin_textdomain ni Domain Path', false === strpos( $src, 'load_plugin_textdomain' ) && false === strpos( $src, 'Domain Path' ) );
 $fn = substr( $src, strpos( $src, 'public static function check_vulns' ) );
 $fn = substr( $fn, 0, strpos( $fn, 'wp_remote_get' ) );
-lsl_t( 'set_time_limit une seule fois, juste avant le téléchargement Wordfence, après le test de la clé', 1 === substr_count( $src, '@set_time_limit(' ) && false !== strpos( $fn, '@set_time_limit(' ) && strpos( $fn, 'no_key' ) < strpos( $fn, '@set_time_limit(' ) );
+lsl_t( 'set_time_limit seulement autour du téléchargement Wordfence, après le test de la clé', 2 === substr_count( $src, '@set_time_limit(' ) && false !== strpos( $fn, '@set_time_limit(' ) && strpos( $fn, 'no_key' ) < strpos( $fn, '@set_time_limit(' ) );
+// 9b. Relecture wordpress.org du 14/12 : la limite de l'hébergeur est TOUJOURS remise après le téléchargement (finally), quel que soit le résultat.
+$cv = substr( $src, strpos( $src, 'public static function check_vulns' ) );
+$cv = substr( $cv, 0, strpos( $cv, 'private static function fetch_vulns' ) );
+lsl_t( 'Limite de l\'hébergeur remise après le téléchargement (try/finally)', false !== strpos( $cv, 'finally' ) && false !== strpos( $cv, '@set_time_limit( $host_limit )' ) && strpos( $cv, 'finally' ) < strpos( $cv, '@set_time_limit( $host_limit )' ) && false === strpos( $cv, 'wp_remote_get' ) );
+$lim0 = (int) ini_get( 'max_execution_time' );
+update_option( $C::OPT, array_merge( $C::settings(), array( 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ) ) ), false );
+set_time_limit( 30 );
+$C::check_vulns( $C::inventory(), 'CLEDETEST0123456789abcdef' );
+lsl_t( 'Après le contrôle des failles, max_execution_time revient à la valeur d\'avant (30)', 30 === (int) ini_get( 'max_execution_time' ) );
+set_time_limit( $lim0 );
 
 // 10. Relecture du 05/12 : cas ajoutés.
 update_option( $C::OPT, array_merge( $C::settings(), array( 'wf_key' => $C::encrypt( 'CLEDETEST0123456789abcdef' ) ) ), false );

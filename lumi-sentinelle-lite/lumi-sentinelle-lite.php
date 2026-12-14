@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Lumi Sentinelle Lite
  * Description:       Daily read-only security check: known vulnerabilities in your plugins and themes, modified WordPress files, new administrators and risky settings. Sends an email alert. Changes nothing on your site.
- * Version:           0.1.5
+ * Version:           0.1.6
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Justin Lorthiois
@@ -28,7 +28,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 	 */
 	final class Lumi_Sentinelle_Lite {
 
-		const VERSION     = '0.1.5';
+		const VERSION     = '0.1.6';
 		const OPT         = 'lumi_sentinelle_lite_settings';
 		const STATE       = 'lumi_sentinelle_lite_state';
 		const LOCK        = 'lumi_sentinelle_lite_lock';
@@ -43,7 +43,7 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 		const MAX_LOG     = 60;
 		const WF_REUSE_S  = 3600; // A manual check reuses a Wordfence list downloaded less than 1 hour ago (Wordfence limits downloads).
 		const CHECK_TIME  = '06:30';
-		const UA          = 'Lumi-Sentinelle-Lite/0.1.5';
+		const UA          = 'Lumi-Sentinelle-Lite/0.1.6';
 		/** End of PHP security support (php.net/supported-versions.php, read 27/11/2026). */
 		const PHP_EOL_DATES = array(
 			'7.4' => '2022-11-28',
@@ -422,10 +422,30 @@ if ( ! class_exists( 'Lumi_Sentinelle_Lite' ) ) {
 			if ( ! function_exists( 'wp_tempnam' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
 			}
-			if ( function_exists( 'set_time_limit' ) ) {
-				// Only here: the vulnerability list (about 40 MB) can take a minute to download.
-				@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- only around the feed download; may be disabled by the host, the check then keeps the host limit.
+			// The vulnerability list (about 40 MB) can take a minute to download: the longer limit is set only
+			// for this download and the host limit is always restored afterwards, whatever the result.
+			$host_limit = function_exists( 'set_time_limit' ) ? (int) ini_get( 'max_execution_time' ) : 0;
+			$raised     = false;
+			if ( $host_limit > 0 && $host_limit < 300 ) {
+				$raised = @set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- only for the feed download, restored just below; may be disabled by the host, the check then keeps the host limit.
 			}
+			try {
+				return self::fetch_vulns( $inv, $key );
+			} finally {
+				if ( $raised ) {
+					@set_time_limit( $host_limit ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- restores the host limit set before the download.
+				}
+			}
+		}
+
+		/**
+		 * Downloads the Wordfence feed and searches it (called only by check_vulns(), inside the time-limit window).
+		 *
+		 * @param array  $inv Inventory.
+		 * @param string $key Wordfence API key (not empty).
+		 * @return array
+		 */
+		private static function fetch_vulns( array $inv, $key ) {
 			$tmp = wp_tempnam( 'lumi-sentinelle-lite-feed' );
 			$r   = wp_remote_get(
 				self::URL_WF,
